@@ -28,7 +28,7 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Mintada Phuangminthada — Business Analyst & Aspiring Project Manager",
+  title: "Mintada",
   description:
     "Portfolio of Mintada Phuangminthada, Business Analyst at PTT Digital Solutions. Computer Science graduate from Chulalongkorn University, with UX/UI and project coordination experience.",
 };
