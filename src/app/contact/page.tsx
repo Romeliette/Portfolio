@@ -81,6 +81,19 @@ export default function ContactPage() {
     setDraft("");
     push("me", text);
 
+    // Easter egg: answer in the chat only, without opening the mail app.
+    if (text.toLowerCase() === "kuy") {
+      for (const reply of ["?", "bobo putang inamo"]) {
+        await wait(250);
+        setTyping(true);
+        await wait(900);
+        setTyping(false);
+        push("her", reply);
+      }
+      busy.current = false;
+      return;
+    }
+
     await wait(500);
     setTyping(true);
     await wait(1100);
