@@ -1,201 +1,241 @@
 "use client";
 
-import { showcaseItems, allWorkItems } from "@/data/mockData";
+import { useState } from "react";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { ArrowDown, ArrowRight } from "lucide-react";
+import {
+  baPmShowcaseItems,
+  uxuiShowcaseItems,
+  devShowcaseItems,
+  allWorkItems,
+} from "@/data/mockData";
 import ShowcaseCard from "@/components/ShowcaseCard";
 import WorkGridItem from "@/components/WorkGridItem";
-import { useState } from "react";
-import { motion, useScroll, useMotionValueEvent } from "framer-motion";
-import { ChevronDown } from "lucide-react";
-import ParticleRing from "@/components/ParticleSphere";
+import { useLanguage } from "@/context/LanguageContext";
+import { siteCopy } from "@/data/translations";
+import Reveal from "@/components/Reveal";
 
-const containerVariants = {
-  hidden: { opacity: 0 },
+type SkillFilter = "all" | "uxui" | "dev";
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 28, filter: "blur(8px)" },
   visible: {
     opacity: 1,
-    transition: {
-      staggerChildren: 0.2,
-    },
+    y: 0,
+    filter: "blur(0px)",
+    transition: { duration: 1.1, ease: [0.22, 1, 0.36, 1] as const },
   },
 };
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const } },
-};
-
 export default function Home() {
-  const { scrollY } = useScroll();
-  const [showScrollIndicator, setShowScrollIndicator] = useState(true);
-  const [showAllExplorations, setShowAllExplorations] = useState(false);
+  const { pick } = useLanguage();
+  const [skillFilter, setSkillFilter] = useState<SkillFilter>("all");
+  const [showAllArchive, setShowAllArchive] = useState(false);
 
-  // Sort allWorkItems by year descending
-  const sortedWorkItems = [...allWorkItems].sort((a, b) => Number(b.year) - Number(a.year));
-  const years = [...new Set(sortedWorkItems.map(i => i.year))];
+  const featuredReferenceItems =
+    skillFilter === "all"
+      ? [...uxuiShowcaseItems, ...devShowcaseItems]
+      : skillFilter === "uxui"
+        ? uxuiShowcaseItems
+        : devShowcaseItems;
 
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    const previous = scrollY.getPrevious() ?? 0;
-    if (latest > previous && latest > 100) {
-      setShowScrollIndicator(false);
-    } else if (latest < previous) {
-      setShowScrollIndicator(true);
-    }
-  });
+  const filteredArchive = allWorkItems
+    .filter((item) => {
+      if (skillFilter === "all") return true;
+      if (skillFilter === "uxui") return item.discipline === "UX/UI";
+      return item.discipline === "Web & Dev";
+    })
+    .sort((a, b) => Number(b.year) - Number(a.year));
+
+  const visibleArchive = showAllArchive ? filteredArchive : filteredArchive.slice(0, 10);
 
   return (
-    <div className="flex flex-col gap-24 pb-24 overflow-hidden relative min-h-screen">
+    <div className="min-h-screen text-foreground">
+      {/* ─── 1. MINIMAL MASTHEAD / HERO ─── */}
+      <section className="border-b border-border">
+        <div className="mx-auto flex min-h-[68vh] max-w-6xl flex-col justify-between px-5 py-16 md:px-8 md:py-24">
+          <div />
 
-      {/* 1. Hero Section */}
-      <section id="about" className="pt-6 md:pt-8 pb-20 relative z-10 flex items-center min-h-[90vh]">
-        <ParticleRing />
-
-        <div className="container mx-auto px-4 md:px-6 flex justify-center">
-          <div className="flex flex-col items-center text-center gap-10 md:gap-12 max-w-4xl">
-
-            <motion.div
-              className="space-y-4 flex flex-col items-center"
-              variants={containerVariants}
-              initial="hidden"
-              animate="visible"
-            >
-              {/* Role label — Space Mono */}
-              <motion.p
-                variants={itemVariants}
-                className="text-sm text-muted-foreground font-mono tracking-[0.25em] uppercase mb-2"
-              >
-                UX/UI &amp; Product Designer
-              </motion.p>
-
-              {/* Name — Playfair Display */}
-              <motion.h1
-                variants={itemVariants}
-                className="font-display text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl lg:text-8xl"
-              >
-              <span className="hero-name bg-gradient-to-r from-primary via-[#00E5FF] to-white bg-clip-text text-transparent">
-                  Mintada Phuangminthada
-                </span>
-              </motion.h1>
-            </motion.div>
-
-          </div>
-        </div>
-
-        {/* Scroll Indicator */}
-        <motion.div
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground"
-          initial={{ opacity: 0, y: -10 }}
-          animate={
-            showScrollIndicator
-              ? { opacity: 0.6, y: [0, 8, 0] }
-              : { opacity: 0, y: 10 }
-          }
-          transition={
-            showScrollIndicator
-              ? { duration: 2.5, repeat: Infinity, ease: "easeInOut" }
-              : { duration: 0.3, ease: "easeOut" }
-          }
-          style={{ pointerEvents: showScrollIndicator ? "auto" : "none" }}
-        >
-          <span className="font-mono text-[10px] uppercase tracking-[0.3em]">Scroll</span>
-          <ChevronDown className="w-4 h-4" />
-        </motion.div>
-
-        {/* Designer Quote */}
-        <motion.div
-          className="absolute bottom-8 right-8 hidden md:block text-right px-8 md:px-24"
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 0.5, x: 0 }}
-          transition={{ duration: 1, delay: 0.5 }}
-        >
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground italic">
-            &ldquo;Good design is obvious.<br/>Great design is transparent.&rdquo;
-          </p>
-          <p className="font-mono text-[9px] uppercase tracking-widest text-white/60 mt-1">— Joe Sparano</p>
-        </motion.div>
-      </section>
-
-      {/* 2. Showcase Section */}
-      <section id="showcase" className="relative py-16">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/20 via-transparent to-transparent" />
-        <div className="container mx-auto px-4 md:px-6">
           <motion.div
-            className="mb-12 flex flex-col items-start justify-between gap-4 md:flex-row md:items-end"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.6 }}
-          >
-            <div>
-              {/* Section label — Space Mono */}
-              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary mb-3">Selected Work</p>
-              {/* Section heading — Playfair */}
-              <h2 className="font-display text-4xl md:text-5xl font-bold tracking-tight">My Design</h2>
-              <p className="mt-3 font-body text-sm uppercase tracking-widest text-muted-foreground">Detailed case studies of my recent projects.</p>
-            </div>
-          </motion.div>
-          <motion.div
-            className="flex flex-col"
-            variants={containerVariants}
             initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
+            animate="visible"
+            variants={{
+              visible: { transition: { staggerChildren: 0.14, delayChildren: 0.15 } },
+            }}
+            className="max-w-3xl space-y-6"
           >
-            {showcaseItems.map((item, i) => (
-              <motion.div key={item.id} variants={itemVariants}>
-                <ShowcaseCard {...item} index={i} />
-              </motion.div>
-            ))}
+            <motion.p
+              variants={fadeUp}
+              className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground"
+            >
+              {pick(siteCopy.hero.role)}
+            </motion.p>
+
+            <motion.h1
+              variants={fadeUp}
+              className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-5xl md:text-6xl leading-[1.1]"
+            >
+              {siteCopy.hero.name}
+            </motion.h1>
+
+            <motion.p
+              variants={fadeUp}
+              className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg"
+            >
+              {pick(siteCopy.hero.intro)}
+            </motion.p>
+
+            <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-4 pt-2">
+              <a
+                href="#ba-pm-work"
+                className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-xs font-medium uppercase tracking-wider text-background transition-opacity hover:opacity-85"
+              >
+                {pick(siteCopy.hero.ctaPrimary)}
+                <ArrowDown className="h-3.5 w-3.5" />
+              </a>
+              <Link
+                href="/about"
+                className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-xs font-medium uppercase tracking-wider text-foreground transition-colors hover:bg-muted"
+              >
+                {pick(siteCopy.hero.ctaSecondary)}
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </motion.div>
           </motion.div>
+
+          <div className="flex items-center justify-between pt-12">
+            <a
+              href="#ba-pm-work"
+              className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <span>{pick(siteCopy.hero.scroll)}</span>
+              <ArrowDown className="h-3 w-3" />
+            </a>
+            <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              Bangkok, TH
+            </span>
+          </div>
         </div>
       </section>
 
-      {/* 3. All My Work Section */}
-      <section id="work">
-        <div className="container mx-auto px-4 md:px-6">
-          <motion.div
-            className="mb-12 flex flex-col items-start justify-between gap-4 md:flex-row md:items-end"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.6 }}
-          >
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary mb-3">Explorations</p>
-              <h2 className="font-display text-4xl md:text-5xl font-bold tracking-tight">Other Work</h2>
-              <p className="mt-3 font-body text-sm uppercase tracking-widest text-muted-foreground">A collection of concepts, side projects, and experiments.</p>
-            </div>
-            <p className="font-mono text-[11px] text-white/30 tabular-nums">{sortedWorkItems.length} projects</p>
-          </motion.div>
-
-          {/* Grouped by year */}
-          <div className="flex flex-col gap-16">
-            {years.map((year) => {
-              const items = sortedWorkItems.filter(i => i.year === year);
-              return (
-                <div key={year}>
-                  {/* Year divider */}
-                  <div className="flex items-center gap-4 mb-6">
-                    <span className="font-mono text-xs text-primary tracking-widest">{year}</span>
-                    <div className="flex-1 h-px bg-white/8" />
-                    <span className="font-mono text-[10px] text-white/25">{items.length} project{items.length !== 1 ? "s" : ""}</span>
-                  </div>
-                  <motion.div
-                    className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-                    variants={containerVariants}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, margin: "-100px" }}
-                  >
-                    {items.map((item, index) => (
-                      <motion.div key={index} variants={itemVariants}>
-                        <WorkGridItem {...item} />
-                      </motion.div>
-                    ))}
-                  </motion.div>
-                </div>
-              );
-            })}
+      {/* ─── 2. BA & PM SHOWCASE (3 READY-TO-FILL WORK PAGES) ─── */}
+      <section id="ba-pm-work" className="border-b border-border py-20 md:py-24">
+        <Reveal className="mx-auto max-w-6xl px-5 md:px-8">
+          <div className="mb-12 max-w-2xl space-y-3">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+              {pick(siteCopy.work.baPmEyebrow)}
+            </p>
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              {pick(siteCopy.work.baPmHeading)}
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+              {pick(siteCopy.work.baPmSubheading)}
+            </p>
           </div>
-        </div>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {baPmShowcaseItems.map((item, idx) => (
+              <Reveal key={item.id} delay={(idx % 3) * 0.12} className="h-full">
+                  <ShowcaseCard item={item} index={idx} />
+                </Reveal>
+            ))}
+          </div>
+        </Reveal>
+      </section>
+
+      {/* ─── 3. SKILL REFERENCE: UX/UI DESIGN & DEVELOPMENT ─── */}
+      <section id="skill-reference" className="py-20 md:py-24">
+        <Reveal className="mx-auto max-w-6xl px-5 md:px-8">
+          <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div className="max-w-2xl space-y-3">
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+                {pick(siteCopy.work.skillRefEyebrow)}
+              </p>
+              <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                {pick(siteCopy.work.skillRefHeading)}
+              </h2>
+              <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                {pick(siteCopy.work.skillRefSubheading)}
+              </p>
+            </div>
+
+            {/* Discipline Filter */}
+            <div className="inline-flex w-fit items-center rounded-full border border-border bg-card p-1">
+              {(
+                [
+                  { id: "all", label: siteCopy.work.filterAll },
+                  { id: "uxui", label: siteCopy.work.filterUxUi },
+                  { id: "dev", label: siteCopy.work.filterDev },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setSkillFilter(tab.id);
+                    setShowAllArchive(false);
+                  }}
+                  className={`rounded-full px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-wider transition-colors ${
+                    skillFilter === tab.id
+                      ? "bg-foreground text-background"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {pick(tab.label)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Featured Case Study Cards (UX/UI + Dev Template) */}
+          {featuredReferenceItems.length > 0 && (
+          <div className="mb-16">
+            <p className="mb-5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              {pick(siteCopy.work.featuredReferenceTitle)}
+            </p>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {featuredReferenceItems.map((item, idx) => (
+                <Reveal key={item.id} delay={(idx % 3) * 0.12} className="h-full">
+                  <ShowcaseCard item={item} index={idx} />
+                </Reveal>
+              ))}
+            </div>
+          </div>
+          )}
+
+          {/* Minimal Project & Website Archive */}
+          <div>
+            <div className="mb-4 flex items-center justify-between border-b border-border pb-3">
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                {pick(siteCopy.work.archiveTitle)}
+              </p>
+              <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                {filteredArchive.length} {pick(siteCopy.work.projectsCount)}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 md:gap-x-10">
+              {visibleArchive.map((item, idx) => (
+                <WorkGridItem key={`${item.title}-${idx}`} {...item} />
+              ))}
+            </div>
+
+            {filteredArchive.length > 10 && (
+              <div className="mt-8 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllArchive((prev) => !prev)}
+                  className="rounded-full border border-border px-5 py-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  {showAllArchive
+                    ? `Show Fewer`
+                    : `Show All (${filteredArchive.length})`}
+                </button>
+              </div>
+            )}
+          </div>
+        </Reveal>
       </section>
     </div>
   );

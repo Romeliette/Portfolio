@@ -1,28 +1,43 @@
-import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 interface WorkGridItemProps {
+  /** Id of the detail page under /showcase. */
+  id: string;
   title: string;
   type: string;
-  url: string;
+  discipline: "UX/UI" | "Web & Dev";
   year: string;
 }
 
-export default function WorkGridItem({ title, type, url, year }: WorkGridItemProps) {
+export default function WorkGridItem({
+  id,
+  title,
+  type,
+  discipline,
+  year,
+}: WorkGridItemProps) {
   return (
-    <a 
-      href={url} 
-      target="_blank" 
-      rel="noopener noreferrer" 
-      className="group flex flex-col justify-between p-6 rounded-xl bg-background/40 backdrop-blur-sm border border-white/5 hover:bg-white/5 hover:border-white/20 hover:-translate-y-1 transition-all duration-300 h-full min-h-[160px]"
+    <Link
+      href={`/showcase/${id}`}
+      className="group flex items-center justify-between gap-4 border-b border-border py-4 px-2 transition-colors hover:bg-muted/50"
     >
-      <div className="flex justify-between items-start mb-4">
-        <span className="text-sm text-muted-foreground font-mono transition-colors group-hover:text-white/70">{year}</span>
-        <ArrowUpRight className="h-5 w-5 text-muted-foreground opacity-0 -translate-y-2 translate-x-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 group-hover:text-primary" />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-3">
+          <h4 className="truncate text-sm font-medium text-foreground transition-colors">
+            {title}
+          </h4>
+          <span className="hidden sm:inline-block shrink-0 rounded-full border border-border px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+            {discipline}
+          </span>
+        </div>
+        <p className="mt-0.5 text-xs text-muted-foreground">{type}</p>
       </div>
-      <div>
-        <h4 className="font-medium text-lg mb-1 group-hover:text-white transition-colors">{title}</h4>
-        <p className="text-sm text-muted-foreground">{type}</p>
+
+      <div className="flex items-center gap-4 shrink-0">
+        <span className="font-mono text-xs text-muted-foreground tabular-nums">{year}</span>
+        <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-1 group-hover:text-foreground" />
       </div>
-    </a>
+    </Link>
   );
 }
