@@ -81,8 +81,6 @@ export default function ShowcaseDetailView({ item, nextItem, moreItems = [] }: S
   const pictures = Array.from(
     new Set(compact([item.heroImage ?? item.image, ...(item.images ?? [])])),
   );
-  let nextPicture = 0;
-  const takePicture = () => pictures[nextPicture++];
 
   // Highlight the tab of the section currently on screen.
   useEffect(() => {
@@ -194,6 +192,8 @@ export default function ShowcaseDetailView({ item, nextItem, moreItems = [] }: S
           <div className="mx-auto max-w-6xl space-y-16 px-6 py-12 md:px-12 md:py-20">
             {sections.map((sec, i) => {
               const plan = MEDIA_PLAN[i] ?? [];
+              // Derived from position, not a running counter, so re-renders give the same result.
+              const start = MEDIA_PLAN.slice(0, i).flat().length;
               return (
                 <div key={sec.id} className="space-y-12">
                   <Reveal>
@@ -262,7 +262,8 @@ export default function ShowcaseDetailView({ item, nextItem, moreItems = [] }: S
                   {plan.length > 0 && (
                     <MediaGroup
                       slots={plan}
-                      take={takePicture}
+                      images={pictures.slice(start, start + plan.length)}
+                      aspect={item.imageAspect}
                       alt={pick(item.title)}
                       placeholder={pick(siteCopy.showcase.imagePlaceholder)}
                     />
@@ -319,12 +320,14 @@ export default function ShowcaseDetailView({ item, nextItem, moreItems = [] }: S
 /** A run of image slots: "half" slots pair up side by side, "full" ones span the width. */
 function MediaGroup({
   slots,
-  take,
+  images,
+  aspect,
   alt,
   placeholder,
 }: {
   slots: Slot[];
-  take: () => string | undefined;
+  images: string[];
+  aspect?: string;
   alt: string;
   placeholder: string;
 }) {
@@ -341,7 +344,7 @@ function MediaGroup({
         <Reveal key={r}>
           <div className={row[0] === "half" ? "grid grid-cols-1 gap-4 sm:grid-cols-2" : ""}>
             {row.map((slot, k) => (
-              <MediaSlot key={k} slot={slot} src={take()} alt={alt} placeholder={placeholder} />
+              <MediaSlot key={k} slot={slot} src={images[rows.slice(0, r).flat().length + k]} aspect={aspect} alt={alt} placeholder={placeholder} />
             ))}
           </div>
         </Reveal>
@@ -353,17 +356,21 @@ function MediaGroup({
 function MediaSlot({
   slot,
   src,
+  aspect,
   alt,
   placeholder,
 }: {
   slot: Slot;
   src?: string;
+  aspect?: string;
   alt: string;
   placeholder: string;
 }) {
   const ratio = slot === "full" ? "aspect-[16/10]" : "aspect-[4/3]";
   return (
-    <div className={`relative ${ratio} w-full overflow-hidden rounded-xl border border-border ${src ? "bg-muted/30" : "border-dashed bg-muted/40"}`}>
+    <div className={`relative ${ratio} w-full overflow-hidden rounded-xl border border-border ${src ? "bg-muted/30" : "border-dashed bg-muted/40"}`}
+      style={src && aspect ? { aspectRatio: aspect } : undefined}
+    >
       {src ? (
         <Image
           src={src}

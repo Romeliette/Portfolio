@@ -30,6 +30,8 @@ export interface ShowcaseCaseStudy {
   image?: string;
   heroImage?: string;
   images?: string[];
+  /** CSS aspect-ratio for detail-page images that must not be cropped (e.g. posters). */
+  imageAspect?: string;
   websiteUrl?: string;
   figmaUrl?: string;
   githubUrl?: string;
@@ -214,6 +216,8 @@ const baPmAllItems: ShowcaseCaseStudy[] = [
     year: "2026",
     tools: ["Requirement Specification", "User Flows", "Test Cases", "SIT", "UAT", "Pilot Support"],
     artifacts: ["Requirement Specification", "User Flows", "SIT Test Cases", "UAT & Pilot Support"],
+    images: ["/images/promo-freebies-1.jpg", "/images/promo-freebies-2.jpg"],
+    imageAspect: "1240 / 802",
     templateSections: [
       {
         number: "01",
